@@ -58,7 +58,7 @@ com.example.batterymanager
 
 ## Download & Install (APK)
 
-1. Go to the [**Releases**](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest) page.
+1. Go to the [**Releases**](https://github.com/Rohit7654/BatteryManager/releases/tag/v1.0.0) page.
 2. Download the latest `app-release.apk` under **Assets**.
 3. Open the downloaded APK on your Android device.
 4. Enable **Install unknown apps** for your browser or file manager if prompted.
