@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Circular Dial Ring -->
+    <path
+        android:pathData="M54,18 A36,36 0 1,1 53.9,18"
+        android:strokeWidth="2.5"
+        android:strokeColor="#06B6D4" />
+
+    <path
+        android:pathData="M54,22 A32,32 0 1,1 53.9,22"
+        android:strokeWidth="1.2"
+        android:strokeColor="#10B981" />
+
+    <!-- Dial Ticks -->
+    <path
+        android:pathData="M54,18 L54,21 M54,87 L54,90 M18,54 L21,54 M87,54 L90,54"
+        android:strokeWidth="2"
+        android:strokeColor="#22D3EE" />
+
+    <!-- Battery Glass Frame -->
+    <path
+        android:pathData="M48,30 L60,30 L60,33 L64,33 A2,2 0 0,1 66,35 L66,75 A2,2 0 0,1 64,77 L44,77 A2,2 0 0,1 42,75 L42,35 A2,2 0 0,1 44,33 L48,33 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#00F2FE" />
+
+    <!-- Battery Charge Bars -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M45,69 h18 v5 h-18 z M45,61 h18 v5 h-18 z M45,53 h18 v5 h-18 z M45,45 h18 v5 h-18 z M45,37 h18 v5 h-18 z" />
+
+    <!-- Center Bright Lightning Bolt -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M56,36 L46,53 L53,53 L51,72 L62,51 L55,51 Z" />
+
+</vector>

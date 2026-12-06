@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="widget_background">#FFFFFFFF</color>
+    <color name="widget_surface_variant">#FFF1F5F9</color>
+    <color name="widget_text_primary">#FF0F172A</color>
+    <color name="widget_text_secondary">#FF64748B</color>
+    <color name="widget_status_bg">#FFD1FAE5</color>
+    <color name="widget_charging_green">#FF10B981</color>
+    <color name="widget_discharging_red">#FFEF4444</color>
+</resources>
