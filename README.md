@@ -25,7 +25,7 @@ A modern Android battery monitoring app built with **Kotlin** and **Jetpack Comp
 <!-- Upload screenshots to a `screenshots/` folder in your repo and update the filenames below -->
 | Dashboard & Gauge | Detailed Metrics | Home Screen Widget |
 | :---: | :---: | :---: |
-| ![Dashboard](screenshots/dashboard.png) | ![Metrics](screenshots/metrics.png) | ![Widget](screenshots/widget.png) |
+| ![Dashboard](img1.jpeg) | ![Metrics](img3.jpeg) | ![Widget](img2.jpeg) |
 
 ---
 
