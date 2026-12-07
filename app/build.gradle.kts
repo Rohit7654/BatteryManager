@@ -11,11 +11,9 @@ android {
         applicationId = "com.example.batterymanager"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
-        // Keep your existing applicationId, minSdk, targetSdk, etc.
         versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -38,7 +36,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Keep your existing isMinifyEnabled and proguardFiles lines
             if (!providers.environmentVariable("KEYSTORE_PATH").orNull.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }

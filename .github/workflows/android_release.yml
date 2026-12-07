@@ -1,14 +1,14 @@
-name: Android Build & GitHub Release CI/CD
+name: Android Release CI/CD
 
 on:
   push:
     tags:
-      - 'v*' # Triggers whenever you push a version tag like v1.0.0, v1.1.0
-  workflow_dispatch: # Allows manually clicking "Run workflow" in GitHub Actions
+      - 'v*' # Triggers on release tags like v1.0.0, v1.2.3
+  workflow_dispatch:
 
 jobs:
   build-and-release:
-    name: Build APK and Create GitHub Release
+    name: Build Signed Release APK & Publish GitHub Release
     runs-on: ubuntu-latest
 
     steps:
@@ -25,19 +25,52 @@ jobs:
       - name: Grant Gradlew Execution Permission
         run: chmod +x gradlew
 
-      - name: Build Android Release & Debug APK
-        run: ./gradlew assembleDebug
+      - name: Decode Android Release Keystore (Optional)
+        id: prepare_keystore
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            mkdir -p ${{ runner.temp }}/keystore
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/keystore/release.keystore
+            echo "KEYSTORE_PATH=${{ runner.temp }}/keystore/release.keystore" >> $GITHUB_ENV
+            echo "has_keystore=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_keystore=false" >> $GITHUB_OUTPUT
+          fi
 
-      - name: Rename APK with Tag Version
+      - name: Extract Tag Version
+        id: get_version
+        run: |
+          TAG=${GITHUB_REF_NAME#v}
+          echo "VERSION_NAME=$TAG" >> $GITHUB_ENV
+          # Simple version code calculation from tag e.g. 1.2.3 -> 10203
+          VERSION_CODE=$(echo $TAG | awk -F. '{printf "%d%02d%02d", $1, $2, $3}')
+          if [ -z "$VERSION_CODE" ]; then VERSION_CODE=1; fi
+          echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_ENV
+
+      - name: Build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease \
+            -PversionName="${{ env.VERSION_NAME }}" \
+            -PversionCode="${{ env.VERSION_CODE }}"
+
+      - name: Package & Prepare APK for Release
         run: |
           mkdir -p build-apks
-          cp app/build/outputs/apk/debug/app-debug.apk build-apks/ChargeMeter-${{ github.ref_name }}.apk
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk build-apks/ChargeMeter-v${{ env.VERSION_NAME }}-release.apk
+          else
+            cp app/build/outputs/apk/release/app-release-unsigned.apk build-apks/ChargeMeter-v${{ env.VERSION_NAME }}-unsigned.apk
+          fi
 
       - name: Create GitHub Release & Upload APK
         uses: softprops/action-gh-release@v2
         with:
           files: build-apks/*.apk
-          name: Charge Meter Release ${{ github.ref_name }}
+          name: Charge Meter v${{ env.VERSION_NAME }}
           draft: false
           prerelease: false
           generate_release_notes: true
