@@ -20,11 +20,15 @@ android {
     signingConfigs {
         create("release") {
             val ksPath = providers.environmentVariable("KEYSTORE_PATH").orNull
-            if (!ksPath.isNullOrBlank()) {
+            val ksPass = providers.environmentVariable("KEYSTORE_PASSWORD").orNull
+            val kAlias = providers.environmentVariable("KEY_ALIAS").orNull
+            val kPass = providers.environmentVariable("KEY_PASSWORD").orNull
+
+            if (!ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && !kAlias.isNullOrBlank() && !kPass.isNullOrBlank()) {
                 storeFile = file(ksPath)
-                storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("KEY_ALIAS").orNull
-                keyPassword = providers.environmentVariable("KEY_PASSWORD").orNull
+                storePassword = ksPass
+                keyAlias = kAlias
+                keyPassword = kPass
             }
         }
     }
@@ -36,7 +40,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (!providers.environmentVariable("KEYSTORE_PATH").orNull.isNullOrBlank()) {
+            val ksPath = providers.environmentVariable("KEYSTORE_PATH").orNull
+            val ksPass = providers.environmentVariable("KEYSTORE_PASSWORD").orNull
+            val kAlias = providers.environmentVariable("KEY_ALIAS").orNull
+            val kPass = providers.environmentVariable("KEY_PASSWORD").orNull
+
+            if (!ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && !kAlias.isNullOrBlank() && !kPass.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
