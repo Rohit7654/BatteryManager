@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.BatteryAlert
-import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.Domain
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Memory
@@ -39,9 +36,10 @@ import com.example.batterymanager.ui.theme.ChargingGreen
 import com.example.batterymanager.ui.theme.DischargingOrange
 import com.example.batterymanager.ui.theme.DischargingRed
 import com.example.batterymanager.ui.theme.PrimaryBlue
+import java.util.Locale
 
 enum class MetricType {
-    VOLTAGE, TEMPERATURE, LEVEL, POWER
+    VOLTAGE, TEMPERATURE, LEVEL, POWER, STATUS, PLUGGED, HEALTH, TECHNOLOGY, CHARGE_CYCLES, ANDROID_VERSION, MANUFACTURER, MODEL
 }
 
 @Composable
@@ -80,7 +78,7 @@ fun MetricGridCard(
         ) {
             ArcMetricItem(
                 title = "Voltage",
-                value = String.format("%.2f V", info.voltageV),
+                value = String.format(Locale.US, "%.2f V", info.voltageV),
                 badge = "Normal",
                 badgeColor = ChargingGreen,
                 progress = 0.55f,
@@ -89,7 +87,7 @@ fun MetricGridCard(
             )
             ArcMetricItem(
                 title = "Temperature",
-                value = if (useFahrenheit) String.format("%.0f °F", info.temperatureF) else String.format("%.1f °C", info.temperatureC),
+                value = if (useFahrenheit) String.format(Locale.US, "%.0f °F", info.temperatureF) else String.format(Locale.US, "%.1f °C", info.temperatureC),
                 badge = "Normal",
                 badgeColor = ChargingGreen,
                 progress = 0.45f,
@@ -114,8 +112,8 @@ fun MetricGridCard(
         ) {
             ArcMetricItem(
                 title = "Power",
-                value = if (info.isCharging) "+${String.format("%.2f", info.powerWatts)} W" else "-${String.format("%.2f", info.powerWatts)} W",
-                badge = "Normal use",
+                value = if (info.isCharging) "+${String.format(Locale.US, "%.2f", info.powerWatts)} W" else "-${String.format(Locale.US, "%.2f", info.powerWatts)} W",
+                badge = "",
                 badgeColor = ChargingGreen,
                 progress = 0.35f,
                 onClick = { onMetricSelected(MetricType.POWER) },
@@ -126,6 +124,7 @@ fun MetricGridCard(
                 iconTint = DischargingOrange,
                 title = "Status",
                 value = info.statusText,
+                onClick = { onMetricSelected(MetricType.STATUS) },
                 modifier = Modifier.weight(1f)
             )
             IconMetricItem(
@@ -133,6 +132,7 @@ fun MetricGridCard(
                 iconTint = PrimaryBlue,
                 title = "Plugged",
                 value = info.pluggedSourceText,
+                onClick = { onMetricSelected(MetricType.PLUGGED) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -148,6 +148,7 @@ fun MetricGridCard(
                 title = "Health",
                 value = "${info.healthPercentage}% ${info.health}",
                 valueColor = ChargingGreen,
+                onClick = { onMetricSelected(MetricType.HEALTH) },
                 modifier = Modifier.weight(1f)
             )
             IconMetricItem(
@@ -155,6 +156,7 @@ fun MetricGridCard(
                 iconTint = PrimaryBlue,
                 title = "Technology",
                 value = info.technology,
+                onClick = { onMetricSelected(MetricType.TECHNOLOGY) },
                 modifier = Modifier.weight(1f)
             )
             IconMetricItem(
@@ -162,6 +164,7 @@ fun MetricGridCard(
                 iconTint = PrimaryBlue,
                 title = "Charge cycles",
                 value = "${info.chargeCycles}",
+                onClick = { onMetricSelected(MetricType.CHARGE_CYCLES) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -184,6 +187,7 @@ fun MetricGridCard(
                 iconTint = ChargingGreen,
                 title = "Android version",
                 value = info.androidVersion,
+                onClick = { onMetricSelected(MetricType.ANDROID_VERSION) },
                 modifier = Modifier.weight(1f)
             )
             IconMetricItem(
@@ -191,6 +195,7 @@ fun MetricGridCard(
                 iconTint = PrimaryBlue,
                 title = "Manufacturer",
                 value = info.deviceManufacturer,
+                onClick = { onMetricSelected(MetricType.MANUFACTURER) },
                 modifier = Modifier.weight(1f)
             )
             IconMetricItem(
@@ -198,6 +203,7 @@ fun MetricGridCard(
                 iconTint = PrimaryBlue,
                 title = "Model",
                 value = info.deviceModel,
+                onClick = { onMetricSelected(MetricType.MODEL) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -241,12 +247,14 @@ private fun ArcMetricItem(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text(
-                text = badge,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = badgeColor
-            )
+            if (badge.isNotEmpty()) {
+                Text(
+                    text = badge,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = badgeColor
+                )
+            }
         }
     }
 }
@@ -258,10 +266,11 @@ private fun IconMetricItem(
     title: String,
     value: String,
     valueColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface

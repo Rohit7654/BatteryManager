@@ -80,4 +80,15 @@ data class BatteryInfo(
             val m = totalMinutes % 60
             return if (h > 0) "${h}h ${m}m" else "${m}m"
         }
+
+    val totalFullChargeTimeText: String
+        get() {
+            val ma = abs(currentNowMa)
+            if (ma <= 0) return "Calculating..."
+            val totalHours = designCapacityMah / ma.toFloat()
+            val totalMinutes = (totalHours * 60).toInt()
+            val h = totalMinutes / 60
+            val m = totalMinutes % 60
+            return if (h > 0) "${h}h ${m}m" else "${m}m"
+        }
 }

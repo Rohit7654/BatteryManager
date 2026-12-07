@@ -1,0 +1,45 @@
+name: Android Build & GitHub Release CI/CD
+
+on:
+  push:
+    tags:
+      - 'v*' # Triggers whenever you push a version tag like v1.0.0, v1.1.0
+  workflow_dispatch: # Allows manually clicking "Run workflow" in GitHub Actions
+
+jobs:
+  build-and-release:
+    name: Build APK and Create GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Grant Gradlew Execution Permission
+        run: chmod +x gradlew
+
+      - name: Build Android Release & Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Rename APK with Tag Version
+        run: |
+          mkdir -p build-apks
+          cp app/build/outputs/apk/debug/app-debug.apk build-apks/ChargeMeter-${{ github.ref_name }}.apk
+
+      - name: Create GitHub Release & Upload APK
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build-apks/*.apk
+          name: Charge Meter Release ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

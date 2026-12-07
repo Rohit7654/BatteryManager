@@ -29,6 +29,9 @@ class BatteryViewModel(application: Application) : AndroidViewModel(application)
     private val _batteryInfo = MutableStateFlow(BatteryInfo())
     private val _useFahrenheit = MutableStateFlow(false)
 
+    private var sessionMinMa: Int = 0
+    private var sessionMaxMa: Int = 0
+
     val uiState: StateFlow<BatteryUiState> = combine(
         _batteryInfo,
         _useFahrenheit,
@@ -51,13 +54,10 @@ class BatteryViewModel(application: Application) : AndroidViewModel(application)
 
     private fun startPolling() {
         viewModelScope.launch {
-            var minMa = 0
-            var maxMa = 0
-
             while (isActive) {
-                val currentInfo = batteryMonitor.getBatteryInfo(minMa, maxMa)
-                minMa = currentInfo.minCurrentMa
-                maxMa = currentInfo.maxCurrentMa
+                val currentInfo = batteryMonitor.getBatteryInfo(sessionMinMa, sessionMaxMa)
+                sessionMinMa = currentInfo.minCurrentMa
+                sessionMaxMa = currentInfo.maxCurrentMa
                 _batteryInfo.value = currentInfo
 
                 // Update home screen widget every tick
@@ -82,11 +82,13 @@ class BatteryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun resetStats() {
-        val resetInfo = batteryMonitor.getBatteryInfo(0, 0)
-        _batteryInfo.value = resetInfo.copy(
-            minCurrentMa = resetInfo.currentNowMa,
-            maxCurrentMa = resetInfo.currentNowMa
-        )
+        val currentNow = _batteryInfo.value.currentNowMa
+        sessionMinMa = currentNow
+        sessionMaxMa = currentNow
+
+        val resetInfo = batteryMonitor.getBatteryInfo(sessionMinMa, sessionMaxMa)
+        _batteryInfo.value = resetInfo
+
         BatteryWidgetProvider.updateAllWidgets(getApplication())
     }
 }

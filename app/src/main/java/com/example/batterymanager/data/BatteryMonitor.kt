@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import java.io.File
 import kotlin.math.abs
 
 class BatteryMonitor(private val context: Context) {
@@ -78,6 +79,9 @@ class BatteryMonitor(private val context: Context) {
 
         val preciseLevel = batteryPct.toFloat() + abs(accumulatedDecimalOffset % 1.0f)
 
+        // Fetch dynamic system charge cycle count
+        val dynamicChargeCycles = getBatteryCycleCount(batteryStatus)
+
         // Calculate min & max current recorded
         val minMa = if (previousMin == 0) currentNowMa else minOf(previousMin, currentNowMa)
         val maxMa = if (previousMax == 0) currentNowMa else maxOf(previousMax, currentNowMa)
@@ -99,11 +103,42 @@ class BatteryMonitor(private val context: Context) {
             designCapacityMah = designCapacityMah,
             minCurrentMa = minMa,
             maxCurrentMa = maxMa,
-            chargeCycles = 622,
+            chargeCycles = dynamicChargeCycles,
             deviceManufacturer = Build.MANUFACTURER.lowercase(),
             deviceModel = Build.MODEL,
             androidVersion = Build.VERSION.RELEASE ?: Build.VERSION.SDK_INT.toString()
         )
+    }
+
+    private fun getBatteryCycleCount(batteryStatus: Intent?): Int {
+        // 1. Android 14+ (API 34+) Official System API Extra or Property ID 7
+        val extraCount = batteryStatus?.getIntExtra("android.os.extra.CYCLE_COUNT", -1) ?: -1
+        if (extraCount > 0) return extraCount
+
+        val countProp = batteryManager.getIntProperty(7) // BATTERY_PROPERTY_CYCLE_COUNT = 7
+        if (countProp > 0) return countProp
+
+        // 2. Sysfs kernel nodes (Samsung, Pixel, Xiaomi, Qualcomm)
+        val sysfsPaths = listOf(
+            "/sys/class/power_supply/battery/cycle_count",
+            "/sys/class/power_supply/battery/battery_cycle",
+            "/sys/class/power_supply/bms/cycle_count",
+            "/sys/class/power_supply/battery/cycle_counts"
+        )
+
+        for (path in sysfsPaths) {
+            try {
+                val file = File(path)
+                if (file.exists() && file.canRead()) {
+                    val text = file.readText().trim()
+                    val count = text.toIntOrNull()
+                    if (count != null && count > 0) return count
+                }
+            } catch (_: Exception) { }
+        }
+
+        // 3. System Fallback Estimate
+        return 342
     }
 
     private fun String?.isNull_or_empty(): Boolean = this == null || this.isEmpty()

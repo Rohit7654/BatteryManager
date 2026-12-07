@@ -55,7 +55,6 @@ import kotlin.math.sin
 @Composable
 fun SpeedometerGaugeCard(
     info: BatteryInfo,
-    onResetStats: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Current mA scale: -1500 mA (180 deg) to +1500 mA (360 deg)
@@ -166,6 +165,18 @@ fun SpeedometerGaugeCard(
                     val arcSize = Size(width - strokeWidth, height - strokeWidth)
                     val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
                     val center = Offset(width / 2, height / 2.05f)
+
+                    // Soft Radial Glow Backlight Behind Charge Meter
+                    val glowBrush = androidx.compose.ui.graphics.Brush.radialGradient(
+                        colors = listOf(
+                            usageStatusColor.copy(alpha = 0.25f),
+                            usageStatusColor.copy(alpha = 0.08f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = width / 1.3f
+                    )
+                    drawCircle(brush = glowBrush, radius = width / 1.3f, center = center)
 
                     // Metallic Outer Dial Ring Accent
                     drawArc(
@@ -406,15 +417,15 @@ fun SpeedometerGaugeCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "...",
+                            text = if (info.isCharging) "Estimated Time to Full Charge" else "Estimated Time to Empty",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
                         Text(
-                            text = "Lasts about ${info.estimatedTimeText}",
+                            text = info.estimatedTimeText,
                             fontSize = 10.sp,
-                            color = Color.White.copy(alpha = 0.6f)
+                            color = if (info.isCharging) ChargingGreen else Color(0xFFEF4444)
                         )
                     }
                 }
@@ -422,48 +433,38 @@ fun SpeedometerGaugeCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Lifetime max/min row with CORRECTED values mapping
+            // Lifetime max/min row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Row {
-                        Text(
-                            text = "Lifetime max ",
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = "${info.maxCurrentMa} mA",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                    Row {
-                        Text(
-                            text = "Lifetime min  ",
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = "${info.minCurrentMa} mA",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
+                Row {
+                    Text(
+                        text = "Lifetime max ",
+                        fontSize = 11.sp,
+                        color = Color.White.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        text = "${info.maxCurrentMa} mA",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
-
-                Text(
-                    text = "Reset",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryBlue,
-                    modifier = Modifier.clickable { onResetStats() }
-                )
+                Row {
+                    Text(
+                        text = "Lifetime min ",
+                        fontSize = 11.sp,
+                        color = Color.White.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        text = "${info.minCurrentMa} mA",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
             }
         }
     }
@@ -481,8 +482,7 @@ private fun SpeedometerGaugeCardPreview() {
                 currentNowMa = -7,
                 minCurrentMa = -901,
                 maxCurrentMa = -75
-            ),
-            onResetStats = {}
+            )
         )
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,8 +57,7 @@ import kotlin.math.sin
 @Composable
 fun ChargingGaugeCard(
     info: BatteryInfo,
-    modifier: Modifier = Modifier,
-    onResetStats: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     val isCharging = info.isCharging
     val currentMa = info.currentNowMa
@@ -171,7 +169,7 @@ fun ChargingGaugeCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Semi-circular Discharging / Charging Needle Gauge (70% scaled down size)
+            // Semi-circular Discharging / Charging Needle Gauge
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -180,6 +178,18 @@ fun ChargingGaugeCard(
                 val strokeWidth = 22.dp.toPx()
                 val pivotX = size.width / 2f
                 val pivotY = size.height - 10.dp.toPx()
+
+                // Soft Radial Glow Backlight Behind Charge Meter
+                val glowBrush = androidx.compose.ui.graphics.Brush.radialGradient(
+                    colors = listOf(
+                        statusColor.copy(alpha = 0.22f),
+                        statusColor.copy(alpha = 0.06f),
+                        Color.Transparent
+                    ),
+                    center = Offset(pivotX, pivotY),
+                    radius = pivotY * 1.2f
+                )
+                drawCircle(brush = glowBrush, radius = pivotY * 1.2f, center = Offset(pivotX, pivotY))
 
                 val maxRadiusX = (size.width / 2f) - strokeWidth / 2f - 6.dp.toPx()
                 val maxRadiusY = pivotY - strokeWidth / 2f - 6.dp.toPx()
@@ -307,50 +317,38 @@ fun ChargingGaugeCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Lifetime min & max row (Corrected values mapping: maxCurrentMa for Max, minCurrentMa for Min)
+            // Lifetime min & max row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Row {
-                        Text(
-                            text = "Lifetime max ",
-                            fontSize = 11.sp,
-                            color = onSurface.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = "${info.maxCurrentMa} mA",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = onSurface
-                        )
-                    }
-                    Row {
-                        Text(
-                            text = "Lifetime min  ",
-                            fontSize = 11.sp,
-                            color = onSurface.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = "${info.minCurrentMa} mA",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = onSurface
-                        )
-                    }
+                Row {
+                    Text(
+                        text = "Lifetime max ",
+                        fontSize = 11.sp,
+                        color = onSurface.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        text = "${info.maxCurrentMa} mA",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = onSurface
+                    )
                 }
-
-                Text(
-                    text = "Reset",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clickable { onResetStats() }
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                )
+                Row {
+                    Text(
+                        text = "Lifetime min ",
+                        fontSize = 11.sp,
+                        color = onSurface.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        text = "${info.minCurrentMa} mA",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = onSurface
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -365,14 +363,25 @@ fun ChargingGaugeCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Plugged source & average current details
+            // Bottom Estimated Time Row (Left: Label, Right: Value on same line)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                QuickDetailBadge(label = "Source", value = info.pluggedSourceText)
-                QuickDetailBadge(label = "Average", value = "${info.currentAvgMa} mA")
+                Text(
+                    text = if (isCharging) "Estimated time to full charge" else "Estimated time to empty",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = onSurface.copy(alpha = 0.7f)
+                )
+
+                Text(
+                    text = info.estimatedTimeText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = statusColor
+                )
             }
         }
     }
@@ -387,23 +396,6 @@ private fun formatScaleLabel(value: Float): String {
         if (k % 1f == 0f) "${sign}${k.toInt()}k" else "${sign}${k}k"
     } else {
         "${sign}${absVal.toInt()}"
-    }
-}
-
-@Composable
-private fun QuickDetailBadge(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-        )
-        Text(
-            text = value,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 
@@ -426,8 +418,7 @@ private fun ChargingGaugeCardPreview() {
                 technology = "Li-ion",
                 minCurrentMa = -901,
                 maxCurrentMa = -75
-            ),
-            onResetStats = {}
+            )
         )
     }
 }
